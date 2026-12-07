@@ -5,13 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>靈感實驗室｜海報創意練習</title>
   <style>
-    *{box-sizing:border-box}body{margin:0;background:#f4f0e8;color:#25251f;font-family:system-ui,"Noto Sans TC",sans-serif}main{width:min(900px,calc(100% - 32px));margin:auto;padding:52px 0}.tag{color:#b24b32;font-weight:800;letter-spacing:.08em}h1{font-size:clamp(2.5rem,8vw,5.5rem);line-height:.98;margin:14px 0}.lead{font-size:1.15rem;line-height:1.8;max-width:650px}.panel{margin-top:32px;background:#fffdf8;padding:28px;border:1px solid #dfd4c5;border-radius:24px}.label{color:#b24b32;font-weight:800}
+    *{box-sizing:border-box}body{margin:0;background:#f4f0e8;color:#25251f;font-family:system-ui,"Noto Sans TC",sans-serif}main{width:min(980px,calc(100% - 32px));margin:auto;padding:42px 0 64px}.tag{color:#b24b32;font-weight:800;letter-spacing:.08em}h1{font-size:clamp(2.5rem,8vw,5.5rem);line-height:.98;margin:14px 0}.lead{font-size:1.15rem;line-height:1.8;max-width:680px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.panel{margin-top:24px;background:#fffdf8;padding:24px;border:1px solid #dfd4c5;border-radius:24px;box-shadow:0 12px 30px #46351a0d}.label{color:#b24b32;font-weight:800;margin:0 0 12px}h2{margin:8px 0}.art{height:205px;border-radius:18px;background:#d34e32;position:relative;overflow:hidden;margin-bottom:16px}.art:before{content:"";position:absolute;width:160px;height:240px;left:45px;top:-20px;border-radius:50% 48% 46% 52%;background:#f4cb63;transform:rotate(32deg)}.art:after{content:"";position:absolute;width:170px;height:170px;right:-20px;bottom:-48px;border-radius:50%;background:#273f57;box-shadow:-76px -72px 0 -32px #fff4df}.hint{font-size:.94rem;color:#655d54;line-height:1.65}.sound{padding:16px;border-radius:16px;background:#eee4d7}.wide{grid-column:1/-1}button{border:0;border-radius:999px;padding:12px 17px;background:#25251f;color:white;font:inherit;font-weight:750;cursor:pointer}button.soft{background:#eadcc8;color:#25251f}.options{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.idea{border:1px solid #dfd4c5;border-radius:16px;background:#fffaf1;color:#25251f;text-align:left;padding:16px;line-height:1.55}.idea strong{display:block;color:#b24b32;margin-bottom:8px}.idea.chosen{background:#a84d35;color:white;outline:3px solid #edc26a}.idea.chosen strong{color:#fff2d5}
+    @media(max-width:680px){.grid,.options{grid-template-columns:1fr}.wide{grid-column:auto}main{padding-top:28px}}
   </style>
 </head>
 <body><main>
   <div class="tag">視覺 × 聽覺｜10 分鐘練習</div>
   <h1>從兩個線索，長出一張海報。</h1>
   <p class="lead">觀察顏色與形狀，聽見節奏與情緒，把不同感官線索拼成自己的視覺概念。</p>
-  <section class="panel"><div class="label">今天的創意暖身</div><h2>看一眼，再聽一段，讓它們相遇。</h2><p>接下來用短短 10 分鐘，完成觀察、聯想和方向選擇。</p></section>
+  <div class="grid">
+    <section class="panel">
+      <p class="label">① 視覺線索 · 觀察 2 分鐘</p><div class="art" role="img" aria-label="番茄紅背景、黃色斜形與深藍圓形的抽象構圖"></div>
+      <h2>黃色斜線 × 深藍圓</h2><p class="hint">留意番茄紅的熱度、黃色形狀的方向，以及深藍圓帶來的重量感。它像什麼場景？</p>
+    </section>
+    <section class="panel">
+      <p class="label">② 聽覺線索 · 聽 1 分鐘</p><div class="sound"><strong>城市路口的急促節奏</strong><p class="hint">短、快、反覆，像行人燈倒數時的心跳。</p></div>
+      <p class="hint">聽的時候想想：節奏讓你緊張還是期待？你想到哪種移動或等待？</p><button id="play">▶ 播放節奏聲</button>
+    </section>
+    <section class="panel wide">
+      <p class="label">③ 把線索混在一起 · 選一個概念</p><p>把斜線、圓形、紅黃藍和路口節奏拼在一起，看看會長出什麼海報主題。</p>
+      <button id="make">產生 3 個海報方向</button><div class="options" id="options" aria-live="polite"><div class="idea"><strong>先觀察，再開始</strong>按下按鈕，看看三個不同的聯想方向。</div></div><p class="hint" id="selected">還沒選方向。</p>
+    </section>
+  </div>
+  <script>
+    const ideas=[['倒數以前','把黃色斜線變成行人倒數的光，深藍圓是等待的人群；紅底帶出快要出發的急迫感。'],['路口心跳','讓圓形依照節奏重複排列，斜線像穿越街口的路徑，做一張關於城市心跳的海報。'],['錯身一秒','用紅黃藍三色代表不同方向的人，讓斜線交錯，捕捉擦肩而過、只差一秒的瞬間。'],['夜行訊號','把深藍圓想成夜色中的訊號燈，黃色斜線劃開畫面，表現城市夜晚的移動感。'],['等待的形狀','把急促聲音畫成越來越密的圓點，讓一條黃色線停在紅色邊界前，表現等待。']];
+    document.querySelector('#make').addEventListener('click',()=>{const chosen=[...ideas].sort(()=>Math.random()-.5).slice(0,3);const root=document.querySelector('#options');root.innerHTML=chosen.map(([title,desc])=>`<button class="idea"><strong>${title}</strong>${desc}</button>`).join('');root.querySelectorAll('.idea').forEach(card=>card.addEventListener('click',()=>{root.querySelectorAll('.idea').forEach(x=>x.classList.remove('chosen'));card.classList.add('chosen');document.querySelector('#selected').textContent=`你選了「${card.querySelector('strong').textContent}」。把這個方向帶進 Illustrator，試著完成一張海報。`;}));});
+    document.querySelector('#play').addEventListener('click',()=>{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC(),start=ctx.currentTime;[0,.22,.44,.72,.94,1.16].forEach((t,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=i===3?480:250;g.gain.setValueAtTime(.0001,start+t);g.gain.exponentialRampToValueAtTime(.12,start+t+.02);g.gain.exponentialRampToValueAtTime(.0001,start+t+.13);o.connect(g).connect(ctx.destination);o.start(start+t);o.stop(start+t+.15);});});
+  </script>
 </main></body>
 </html>
