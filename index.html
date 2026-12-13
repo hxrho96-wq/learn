@@ -14,6 +14,10 @@
     .goal { margin-top: 20px; padding: 20px; border-radius: 16px; background: #f5f1e9; }
     .goal h2 { margin: 0; color: #a34d35; font-size: 1.15rem; }
     .goal p { margin-bottom: 0; }
+    .checkin { margin-top: 24px; padding-top: 22px; border-top: 1px solid #e4d9ca; }
+    button { border: 0; border-radius: 999px; padding: 13px 18px; background: #a34d35; color: white; font: inherit; font-weight: 750; cursor: pointer; }
+    button:hover { background: #823a29; }
+    #checkinResult { min-height: 1.75em; color: #526a45; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -29,8 +33,21 @@
       <h2>5 週後我要做到</h2>
       <p>能夠從視覺和聽覺素材中產生多種不同的排列組合，每次選出一個最有興趣的概念，完成一張具有主題和個人想法的海報，5週內完成至少10張海報作品。</p>
     </section>
-  </main>
-</body>
+    <section class="checkin" aria-labelledby="checkinTitle">
+      <h2 id="checkinTitle">今天有練習嗎？</h2>
+      <p>完成一次練習後，按下方按鈕記下日期。</p>
+      <button id="checkinButton" type="button">今天練習完成</button>
+      <p id="checkinResult" aria-live="polite"></p>
+    </section>  </main>
+  <script>
+    document.querySelector('#checkinButton').addEventListener('click', () => {
+      const today = new Intl.DateTimeFormat('zh-TW', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      }).format(new Date());
+      document.querySelector('#checkinResult').textContent = `今天練習完成！日期：${today}`;
+    });
+  </script></body>
 </html>
+
 
 
