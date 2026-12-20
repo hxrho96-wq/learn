@@ -3,51 +3,459 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>我的練習打卡頁</title>
+  <meta name="theme-color" content="#f4f0e8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Noto+Serif+TC:wght@600;700;800&display=swap" rel="stylesheet">
+  <title>我的學習實驗室｜靈感與打卡</title>
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 32px 16px; background: #f5f1e9; color: #282722; font-family: system-ui, "Noto Sans TC", sans-serif; }
-    main { width: min(720px, 100%); margin: 40px auto; padding: 32px; border-radius: 24px; background: #fffdf8; box-shadow: 0 12px 36px #382a1715; }
-    .eyebrow { color: #a34d35; font-weight: 750; letter-spacing: .08em; }
-    h1 { margin: 12px 0; font-size: clamp(2rem, 7vw, 3.5rem); line-height: 1.1; }
-    p { line-height: 1.75; }
-    .goal { margin-top: 20px; padding: 20px; border-radius: 16px; background: #f5f1e9; }
-    .goal h2 { margin: 0; color: #a34d35; font-size: 1.15rem; }
-    .goal p { margin-bottom: 0; }
-    .checkin { margin-top: 24px; padding-top: 22px; border-top: 1px solid #e4d9ca; }
-    button { border: 0; border-radius: 999px; padding: 13px 18px; background: #a34d35; color: white; font: inherit; font-weight: 750; cursor: pointer; }
-    button:hover { background: #823a29; }
-    #checkinResult { min-height: 1.75em; color: #526a45; font-weight: 700; }
+    * { box-sizing:border-box; }
+    :root { color-scheme:light; --ink:#171717; --muted:#777773; --canvas:#ededeb; --surface:#fbfbfa; --line:#d7d7d3; --accent:#d8ff4f; --rust:#a84d35; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--canvas); color:var(--ink); font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; }
+    main { width:min(1160px,calc(100% - 48px)); margin:auto; padding:30px 0 72px; }
+    header { display:grid; grid-template-columns:1.04fr .96fr; column-gap:clamp(26px,5vw,74px); align-items:center; margin-bottom:30px; }
+    .topbar { grid-column:1/-1; grid-row:1; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding-bottom:18px; border-bottom:1px solid var(--line); }
+    .tag,.label { color:var(--muted); font-size:.74rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    nav { display:flex; gap:8px; flex-wrap:wrap; }
+    nav a { color:var(--ink); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:8px 13px; background:var(--surface); font-size:.83rem; font-weight:700; transition:background .2s,color .2s,transform .2s; }
+    nav a:hover { background:var(--ink); color:white; transform:translateY(-2px); }
+    h1 { grid-column:1; grid-row:2; max-width:640px; margin:62px 0 14px; font-family:"Noto Serif TC","Songti TC","PMingLiU",serif; font-weight:700; font-size:clamp(2.8rem,4.5vw,4.3rem); line-height:1.04; letter-spacing:-.05em; }
+    h1 span { display:block; white-space:nowrap; }
+    .lead { grid-column:1; grid-row:3; max-width:540px; margin:12px 0 34px; color:#555551; font-size:1.08rem; line-height:1.8; }
+    .hero-collage { grid-column:2; grid-row:2/4; position:relative; min-height:390px; margin-top:28px; isolation:isolate; }
+    .collage-label { position:absolute; top:0; left:4%; right:2%; display:flex; justify-content:space-between; color:var(--muted); font-size:.66rem; font-weight:800; letter-spacing:.14em; }
+    .floating-card { position:absolute; padding:10px; background:var(--surface); border:1px solid #fff; box-shadow:0 22px 55px #1616161b; transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s; }
+    .floating-card:hover { z-index:5; box-shadow:0 30px 65px #16161630; }
+    .floating-card small { display:block; padding:9px 3px 2px; color:var(--muted); font-size:.62rem; font-weight:800; letter-spacing:.13em; }
+    .poster-one { z-index:2; top:56px; left:4%; width:43%; transform:rotate(-7deg); }
+    .poster-one:hover { transform:rotate(-2deg) translateY(-6px); }
+    .poster-two { z-index:3; top:45px; right:7%; width:45%; transform:rotate(6deg); }
+    .poster-two:hover { transform:rotate(1deg) translateY(-7px); }
+    .poster-three { z-index:1; bottom:5px; left:29%; width:42%; transform:rotate(3deg); }
+    .poster-three:hover { transform:rotate(-1deg) translateY(-6px); }
+    .poster-art { position:relative; display:flex; align-items:center; justify-content:center; height:220px; overflow:hidden; }
+    .art-one { background:linear-gradient(145deg,#f2eee7 0 37%,#df5539 37% 100%); }
+    .art-one span { position:absolute; top:12px; left:12px; color:#171717; font-size:.62rem; font-weight:900; letter-spacing:.16em; }
+    .art-one i { position:absolute; width:72%; height:35%; left:5%; top:37%; border-radius:50%; background:#d8ff4f; transform:rotate(-30deg); }
+    .art-one b { position:absolute; width:86px; height:86px; right:8%; bottom:9%; border-radius:50%; background:#202020; box-shadow:-48px -35px 0 -26px #f7f6f1; }
+    .art-two { background:#191919; color:#fbfbfa; justify-content:flex-start; padding:16px; }
+    .art-two p { position:relative; z-index:2; margin:0; font-size:clamp(1.5rem,3vw,2.7rem); font-weight:900; line-height:.82; letter-spacing:-.08em; }
+    .art-two .poster-orb { position:absolute; width:100px; height:100px; right:-15px; bottom:3px; border-radius:50%; background:var(--accent); }
+    .art-three { background:#d9d9d5; }
+    .art-three:before { content:""; position:absolute; width:48%; height:72%; border-radius:48% 52% 6% 6%; background:#b8b8b3; left:7%; bottom:-12%; transform:rotate(10deg); }
+    .art-three:after { content:""; position:absolute; width:42%; aspect-ratio:1; border-radius:50%; background:#f4f3ef; right:6%; top:13%; box-shadow:-30px 30px 0 -15px var(--rust); }
+    .panel { margin-top:20px; padding:26px; background:var(--surface); border:1px solid #fff; border-radius:4px; box-shadow:0 12px 38px #20202008; }
+    .goals { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    .goal { padding:20px 22px; border:1px solid var(--line); background:transparent; }
+    .goal h2,.panel h2 { margin:7px 0 10px; }
+    p { line-height:1.75; }
+    .goal p { margin-bottom:0; color:#555551; }
+    .progress { display:flex; align-items:center; gap:22px; flex-wrap:wrap; padding:18px 22px; background:#e5e5e2; border:1px solid var(--line); }
+    .progress-main { flex:1; min-width:220px; }
+    .progress-main p { margin:4px 0; color:var(--muted); font-size:.9rem; }
+    .bar { height:7px; margin-top:11px; background:#d1d1cd; overflow:hidden; }
+    .bar span { display:block; width:0; height:100%; background:var(--ink); transition:width .25s; }
+    .counts { display:flex; gap:20px; text-align:center; }
+    .counts b { display:block; font-size:1.45rem; }
+    .counts small { color:var(--muted); white-space:nowrap; }
+    .checkin { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; border-left:4px solid var(--accent); }
+    .checkin p { margin:4px 0; }
+    .checkinResult { min-height:1.5em; color:#526a45; font-weight:750; }
+    button { border:0; border-radius:2px; padding:12px 17px; background:var(--ink); color:white; font:inherit; font-weight:750; cursor:pointer; transition:transform .18s,background .18s,color .18s; }
+    button:hover { background:var(--accent); color:var(--ink); transform:translateY(-2px); }
+    button:focus-visible,a:focus-visible { outline:3px solid var(--rust); outline-offset:3px; }
+    button.soft { background:#deded9; color:var(--ink); }
+    #posterLab { padding-top:38px; }
+    #posterLab > h2 { margin:26px 0 4px; font-size:clamp(1.8rem,4vw,3rem); letter-spacing:-.05em; }
+    #posterLab > .hint { margin:0 0 18px; }
+    .gallery-head { display:flex; justify-content:space-between; align-items:flex-end; gap:18px; flex-wrap:wrap; }
+    .gallery-head h2 { margin:7px 0 4px; font-size:clamp(1.8rem,4vw,3rem); letter-spacing:-.05em; }
+    .gallery-head p { margin:0; color:var(--muted); }
+    .upload-label { display:inline-flex; align-items:center; gap:9px; padding:12px 17px; background:var(--ink); color:white; font-weight:750; cursor:pointer; }
+    .upload-label:hover { background:var(--accent); color:var(--ink); }
+    .upload-label input { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; clip-path:inset(50%); }
+    .upload-label:focus-within { outline:3px solid var(--rust); outline-offset:3px; }
+    .gallery-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:22px 0 12px; }
+    .gallery-status { color:var(--muted); font-size:.82rem; }
+    .gallery-controls { display:flex; gap:8px; }
+    .gallery-controls button { width:42px; height:42px; padding:0; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:1.2rem; }
+    .gallery-controls button:hover { background:var(--ink); color:white; }
+    .gallery-viewport { overflow-x:auto; overscroll-behavior-inline:contain; scroll-snap-type:x mandatory; scrollbar-width:thin; scrollbar-color:#92928d transparent; padding:8px 4px 20px; }
+    .gallery-track { display:flex; align-items:stretch; gap:16px; min-height:160px; }
+    .gallery-empty { display:grid; place-items:center; flex:0 0 100%; min-height:190px; padding:30px; border:1px dashed #b9b9b4; color:var(--muted); text-align:center; }
+    .gallery-card { flex:0 0 clamp(220px,26vw,290px); scroll-snap-align:start; background:var(--surface); border:1px solid var(--line); padding:9px; box-shadow:0 12px 25px #1717170c; transform:rotate(var(--tilt,0deg)); transition:transform .25s,box-shadow .25s; }
+    .gallery-card:nth-child(3n+1) { --tilt:-1.5deg; }
+    .gallery-card:nth-child(3n+2) { --tilt:1.2deg; }
+    .gallery-card:hover { transform:translateY(-5px) rotate(0); box-shadow:0 18px 35px #17171720; }
+    .gallery-open { display:block; width:100%; padding:0; background:#e5e5e2; color:var(--ink); }
+    .gallery-open:hover { background:#e5e5e2; color:var(--ink); transform:none; }
+    .gallery-open img { display:block; width:100%; height:300px; object-fit:contain; }
+    .gallery-meta { display:flex; justify-content:space-between; gap:10px; padding:11px 3px 3px; }
+    .gallery-meta strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.82rem; }
+    .gallery-meta time { flex:0 0 auto; color:var(--muted); font-size:.72rem; }
+    .gallery-card-actions { display:flex; justify-content:flex-end; padding:7px 2px 2px; }
+    .gallery-delete { padding:7px 10px; border:1px solid var(--line); background:transparent; color:var(--muted); font-size:.72rem; }
+    .gallery-delete:hover { background:#b42318; border-color:#b42318; color:#fff; }
+    .gallery-delete:disabled { opacity:.55; cursor:wait; }
+    .back-to-top { position:fixed; z-index:20; right:24px; bottom:24px; display:grid; place-items:center; width:54px; height:54px; padding:0; border:1px solid #ffffff80; border-radius:50%; background:var(--ink); color:white; box-shadow:0 10px 28px #0003; font-size:1.45rem; opacity:0; pointer-events:none; transform:translateY(12px); transition:opacity .22s,transform .22s,background .22s; }
+    .back-to-top.is-visible { opacity:1; pointer-events:auto; transform:translateY(0); }
+    .back-to-top:hover { background:var(--accent); color:var(--ink); }
+    .back-to-top:focus-visible { outline:3px solid var(--rust); outline-offset:4px; }    .artwork-dialog { position:fixed; width:min(900px,calc(100% - 32px)); max-width:none; max-height:90vh; padding:18px; border:1px solid var(--line); background:var(--surface); color:var(--ink); box-shadow:0 30px 100px #0005; }
+    .artwork-dialog::backdrop { background:#101010b8; backdrop-filter:blur(5px); }
+    .dialog-close { float:right; width:40px; height:40px; padding:0; margin-bottom:8px; font-size:1.3rem; }
+    .dialog-image { display:block; clear:both; max-width:100%; max-height:70vh; margin:auto; object-fit:contain; }
+    .dialog-caption { display:flex; justify-content:space-between; gap:12px; padding-top:12px; color:var(--muted); }    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    .grid .panel { margin-top:0; }
+    .wide { grid-column:1/-1; }
+    .art { height:205px; border-radius:2px; background:#d34e32; position:relative; overflow:hidden; margin:14px 0; }
+    .art:before { content:""; position:absolute; width:160px; height:240px; left:45px; top:-20px; border-radius:50% 48% 46% 52%; background:#f4cb63; transform:rotate(32deg); }
+    .art:after { content:""; position:absolute; width:170px; height:170px; right:-20px; bottom:-48px; border-radius:50%; background:#273f57; box-shadow:-76px -72px 0 -32px #fff4df; }
+    .hint { color:var(--muted); font-size:.94rem; line-height:1.65; }
+    .sound { padding:16px; border-left:3px solid var(--ink); background:#ededeb; }
+    .options { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; }
+    .idea { border:1px solid var(--line); background:var(--surface); color:var(--ink); text-align:left; padding:16px; line-height:1.55; }
+    .idea strong { display:block; color:var(--muted); margin-bottom:8px; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; }
+    .idea.chosen { background:var(--ink); color:white; outline:3px solid var(--accent); }
+    .idea.chosen strong { color:var(--accent); }
+    footer { margin-top:24px; color:var(--muted); font-size:.8rem; letter-spacing:.04em; text-align:right; }
+    @media(max-width:760px) {
+      main { width:min(100% - 32px,600px); padding-top:18px; }
+      header { grid-template-columns:1fr; }
+      .topbar { grid-column:1; }
+      h1 { grid-column:1; grid-row:2; margin-top:38px; font-size:clamp(2.2rem,8.4vw,3.6rem); }
+      .lead { grid-column:1; grid-row:3; margin-bottom:8px; }
+      .hero-collage { grid-column:1; grid-row:4; min-height:340px; margin-top:14px; }
+      .poster-art { height:180px; }
+      .goals,.grid,.options { grid-template-columns:1fr; }
+      .wide { grid-column:auto; }
+      .panel { padding:20px; }
+    }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
   </style>
 </head>
 <body>
-  <main>
-    <div class="eyebrow">我的學習紀錄</div>
-    <h1>我的練習打卡頁</h1>
-    <p>每一次練習，都是離目標更近一點。</p>
-    <section class="goal">
-      <h2>我想學</h2>
-      <p>培養視覺創意與靈感，訓練自己從不同的視覺和聽覺刺激中，產生新的海報創意，並將想法使用Illustrator製作出來。</p>
-    </section>
-    <section class="goal">
-      <h2>5 週後我要做到</h2>
-      <p>能夠從視覺和聽覺素材中產生多種不同的排列組合，每次選出一個最有興趣的概念，完成一張具有主題和個人想法的海報，5週內完成至少10張海報作品。</p>
-    </section>
-    <section class="checkin" aria-labelledby="checkinTitle">
-      <h2 id="checkinTitle">今天有練習嗎？</h2>
-      <p>完成一次練習後，按下方按鈕記下日期。</p>
-      <button id="checkinButton" type="button">今天練習完成</button>
-      <p id="checkinResult" aria-live="polite"></p>
-    </section>  </main>
-  <script>
-    document.querySelector('#checkinButton').addEventListener('click', () => {
-      const today = new Intl.DateTimeFormat('zh-TW', {
-        year: 'numeric', month: 'long', day: 'numeric'
-      }).format(new Date());
-      document.querySelector('#checkinResult').textContent = `今天練習完成！日期：${today}`;
+<main>
+  <header>
+    <div class="topbar">
+      <div class="tag">我的學習紀錄｜視覺 × 聽覺</div>
+      <nav aria-label="頁面導覽"><a href="#checkin">練習打卡</a><a href="#posterLab">海報靈感練習</a><a href="#gallery">完成作品</a></nav>
+    </div>
+    <h1><span>從靈感開始，</span><span>完成一張海報。</span></h1>
+    <p class="lead">觀察顏色與形狀，聽見節奏與情緒，把不同感官線索拼成自己的視覺概念；每次練習後，也記下你的進度。</p>
+  <div class="hero-collage" aria-label="海報作品風格預覽">
+    <div class="collage-label"><span>SELECTED STUDIES</span><span>01 — 03</span></div>
+    <div class="floating-card poster-one"><div class="poster-art art-one"><span>COLOR / FORM</span><i></i><b></b></div><small>01 / VISUAL STUDY</small></div>
+    <div class="floating-card poster-two"><div class="poster-art art-two"><p>FEEL<br>THE<br>CITY</p><span class="poster-orb"></span></div><small>02 / SOUND STUDY</small></div>
+    <div class="floating-card poster-three"><div class="poster-art art-three"></div><small>03 / NEW COMBINATION</small></div>
+  </div>
+  </header>
+
+  <section class="panel goals" aria-label="我的學習目標">
+    <article class="goal"><p class="label">我的方向</p><h2>我想學</h2><p>培養視覺創意與靈感，訓練自己從不同的視覺和聽覺刺激中，產生新的海報創意，並將想法使用 Illustrator 製作出來。</p></article>
+    <article class="goal"><p class="label">五週成果</p><h2>5 週後我要做到</h2><p>從視覺和聽覺素材中產生多種排列組合，選出最有興趣的概念，完成具有主題和個人想法的海報，五週內完成至少 10 張作品。</p></article>
+  </section>
+
+  <section class="panel checkin" id="checkin" aria-labelledby="checkinTitle">
+    <div><p class="label">練習打卡</p><h2 id="checkinTitle">今天有練習嗎？</h2><p>完成一次練習後，按下按鈕記下日期。</p><p class="checkinResult" id="checkinResult" aria-live="polite"></p></div>
+    <button id="checkinButton" type="button">今天練習完成</button>
+  </section>
+
+  <section id="posterLab" aria-labelledby="posterTitle">
+    <div class="panel progress" aria-label="五週海報練習進度">
+      <div class="progress-main"><strong>5 週海報目標</strong><p><span id="posterCount">0</span> / 10 個概念已選</p><div class="bar"><span id="posterBar"></span></div></div>
+      <div class="counts"><div><b id="roundCount">0</b><small>次練習</small></div><div><b id="ideaCount">0</b><small>個已選方向</small></div></div>
+    </div>
+    <h2 id="posterTitle">海報靈感練習</h2>
+    <p class="hint">先觀察兩分鐘、聽一分鐘，再把線索組合成自己的海報方向。</p>
+    <div class="grid">
+      <article class="panel">
+        <p class="label">① 視覺線索 · 觀察 2 分鐘</p><div class="art" role="img" aria-label="番茄紅背景、黃色斜形與深藍圓形的抽象構圖"></div>
+        <h2>黃色斜線 × 深藍圓</h2><p class="hint">留意番茄紅的熱度、黃色形狀的方向，以及深藍圓帶來的重量感。它像什麼場景？</p>
+      </article>
+      <article class="panel">
+        <p class="label">② 聽覺線索 · 聽 1 分鐘</p><div class="sound"><strong>城市路口的急促節奏</strong><p class="hint">短、快、反覆，像行人燈倒數時的心跳。</p></div>
+        <p class="hint">聽的時候想想：節奏讓你緊張還是期待？你想到哪種移動或等待？</p><button id="play" type="button">▶ 播放節奏聲</button>
+      </article>
+      <article class="panel wide">
+        <p class="label">③ 把線索混在一起 · 選一個概念</p><p>把斜線、圓形、紅黃藍和路口節奏拼在一起，看看會長出什麼海報主題。</p>
+        <button id="make" type="button">產生 3 個海報方向</button>
+        <div class="options" id="options" aria-live="polite"><div class="idea"><strong>先觀察，再開始</strong>按下按鈕，看看三個不同的聯想方向。</div></div>
+        <p class="hint" id="selected">還沒選方向。</p>
+      </article>
+    </div>
+  </section>
+  <section id="gallery" class="panel" aria-labelledby="galleryTitle">
+    <div class="gallery-head">
+      <div><p class="label">SELECTED WORKS</p><h2 id="galleryTitle">完成作品</h2><p>把你的海報放進作品廊，左右滑動瀏覽；點作品可放大查看。</p></div>
+      <label class="upload-label">＋ 加入作品<input id="artworkFiles" type="file" accept="image/*" multiple></label>
+    </div>
+    <div class="gallery-toolbar"><span id="galleryStatus" class="gallery-status" aria-live="polite">作品只保存在這個瀏覽器。</span><div class="gallery-controls"><button id="galleryPrev" type="button" aria-label="向左瀏覽作品">←</button><button id="galleryNext" type="button" aria-label="向右瀏覽作品">→</button></div></div>
+    <div id="galleryViewport" class="gallery-viewport" tabindex="0" aria-label="可左右滑動的作品廊"><div id="galleryTrack" class="gallery-track"><div class="gallery-empty">加入第一張海報，開始建立你的作品收藏。</div></div></div>
+  </section>
+  <dialog id="artworkDialog" class="artwork-dialog" aria-label="作品大圖">
+    <button id="dialogClose" class="dialog-close" type="button" aria-label="關閉作品">×</button>
+    <img id="dialogImage" class="dialog-image" alt="放大的海報作品">
+    <div class="dialog-caption"><strong id="dialogTitle"></strong><time id="dialogDate"></time></div>
+  </dialog>  <footer>每一次練習，都是離目標更近一點。</footer>
+</main>
+<script>
+  const checkinKey = 'practice-page-checkin-date';
+  const checkinResult = document.querySelector('#checkinResult');
+  try {
+    const previousDate = localStorage.getItem(checkinKey);
+    if (previousDate) checkinResult.textContent = `最近一次打卡：${previousDate}`;
+  } catch {}
+  document.querySelector('#checkinButton').addEventListener('click', () => {
+    const today = new Intl.DateTimeFormat('zh-TW', { year:'numeric', month:'long', day:'numeric' }).format(new Date());
+    checkinResult.textContent = `今天練習完成！日期：${today}`;
+    try { localStorage.setItem(checkinKey, today); } catch {}
+  });
+
+  const ideas = [
+    ['倒數以前','把黃色斜線變成行人倒數的光，深藍圓是等待的人群；紅底帶出快要出發的急迫感。'],
+    ['路口心跳','讓圓形依照節奏重複排列，斜線像穿越街口的路徑，做一張關於城市心跳的海報。'],
+    ['錯身一秒','用紅黃藍三色代表不同方向的人，讓斜線交錯，捕捉擦肩而過、只差一秒的瞬間。'],
+    ['夜行訊號','把深藍圓想成夜色中的訊號燈，黃色斜線劃開畫面，表現城市夜晚的移動感。'],
+    ['等待的形狀','把急促聲音畫成越來越密的圓點，讓一條黃色線停在紅色邊界前，表現等待。']
+  ];
+  const progressKey = 'posterLabProgressV2';
+  let progress = { rounds:0, ideas:0 };
+  try { progress = { ...progress, ...JSON.parse(localStorage.getItem(progressKey) || '{}') }; } catch {}
+  function showProgress() {
+    document.querySelector('#roundCount').textContent = progress.rounds;
+    document.querySelector('#ideaCount').textContent = progress.ideas;
+    document.querySelector('#posterCount').textContent = progress.ideas;
+    document.querySelector('#posterBar').style.width = `${Math.min(progress.ideas * 10, 100)}%`;
+    try { localStorage.setItem(progressKey, JSON.stringify(progress)); } catch {}
+  }
+  showProgress();
+  let currentRoundChosen = false;
+  document.querySelector('#make').addEventListener('click', () => {
+    const chosen = [...ideas].sort(() => Math.random() - .5).slice(0, 3);
+    const root = document.querySelector('#options');
+    root.replaceChildren();
+    progress.rounds += 1;
+    currentRoundChosen = false;
+    showProgress();
+    chosen.forEach(([title, description]) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'idea';
+      const heading = document.createElement('strong');
+      heading.textContent = title;
+      card.append(heading, document.createTextNode(description));
+      card.addEventListener('click', () => {
+        root.querySelectorAll('.idea').forEach(item => item.classList.remove('chosen'));
+        card.classList.add('chosen');
+        if (!currentRoundChosen) { progress.ideas = Math.min(progress.ideas + 1, 10); currentRoundChosen = true; showProgress(); }
+        document.querySelector('#selected').textContent = `你選了「${title}」。把這個方向帶進 Illustrator，試著完成一張海報。`;
+      });
+      root.append(card);
     });
-  </script></body>
+  });
+  document.querySelector('#play').addEventListener('click', async () => {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) { document.querySelector('#selected').textContent = '這個瀏覽器目前不支援播放節奏聲。'; return; }
+    const context = new AudioContextClass();
+    await context.resume();
+    const start = context.currentTime;
+    [0,.22,.44,.72,.94,1.16].forEach((time, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.frequency.value = index === 3 ? 480 : 250;
+      gain.gain.setValueAtTime(.0001, start + time);
+      gain.gain.exponentialRampToValueAtTime(.12, start + time + .02);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + time + .13);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start(start + time);
+      oscillator.stop(start + time + .15);
+    });
+    window.setTimeout(() => context.close(), 1700);
+  });
+</script>
+<script>
+(() => {
+  const databaseName = 'learning-poster-gallery';
+  const storeName = 'works';
+  const fileInput = document.querySelector('#artworkFiles');
+  const track = document.querySelector('#galleryTrack');
+  const viewport = document.querySelector('#galleryViewport');
+  const status = document.querySelector('#galleryStatus');
+  const dialog = document.querySelector('#artworkDialog');
+  const dialogImage = document.querySelector('#dialogImage');
+  const dialogTitle = document.querySelector('#dialogTitle');
+  const dialogDate = document.querySelector('#dialogDate');
+  let database;
+  let objectUrls = [];
+
+  function openDatabase() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(databaseName, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore(storeName, { keyPath:'id' });
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+  function readWorks() {
+    return new Promise((resolve, reject) => {
+      const request = database.transaction(storeName, 'readonly').objectStore(storeName).getAll();
+      request.onsuccess = () => resolve(request.result.sort((a,b) => b.createdAt - a.createdAt));
+      request.onerror = () => reject(request.error);
+    });
+  }
+  function saveWork(work) {
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(storeName, 'readwrite');
+      transaction.objectStore(storeName).put(work);
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+  function deleteWork(id) {
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(storeName, 'readwrite');
+      transaction.objectStore(storeName).delete(id);
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }  function friendlyDate(timestamp) {
+    return new Intl.DateTimeFormat('zh-TW', { year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date(timestamp));
+  }
+  function makeId() {
+    return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  }
+  function openWork(work, url) {
+    dialogImage.src = url;
+    dialogImage.alt = work.name;
+    dialogTitle.textContent = work.name;
+    dialogDate.textContent = friendlyDate(work.createdAt);
+    dialog.showModal();
+  }
+  function render(works) {
+    objectUrls.forEach(URL.revokeObjectURL);
+    objectUrls = [];
+    track.replaceChildren();
+    if (!works.length) {
+      const empty = document.createElement('div');
+      empty.className = 'gallery-empty';
+      empty.textContent = '加入第一張海報，開始建立你的作品收藏。';
+      track.append(empty);
+      status.textContent = '作品只保存在這個瀏覽器。';
+      return;
+    }
+    works.forEach(work => {
+      const url = URL.createObjectURL(work.image);
+      objectUrls.push(url);
+      const card = document.createElement('article');
+      card.className = 'gallery-card';
+      const openButton = document.createElement('button');
+      openButton.type = 'button';
+      openButton.className = 'gallery-open';
+      openButton.setAttribute('aria-label', `放大瀏覽：${work.name}`);
+      const image = document.createElement('img');
+      image.src = url;
+      image.alt = work.name;
+      image.loading = 'lazy';
+      openButton.append(image);
+      openButton.addEventListener('click', () => openWork(work, url));
+      const meta = document.createElement('div');
+      meta.className = 'gallery-meta';
+      const title = document.createElement('strong');
+      title.textContent = work.name;
+      const date = document.createElement('time');
+      date.textContent = friendlyDate(work.createdAt);
+      meta.append(title, date);
+      const actions = document.createElement('div');
+      actions.className = 'gallery-card-actions';
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.className = 'gallery-delete';
+      deleteButton.textContent = '刪除作品';
+      deleteButton.setAttribute('aria-label', `刪除作品：${work.name}`);
+      deleteButton.addEventListener('click', async () => {
+        if (!window.confirm(`確定要刪除「${work.name}」嗎？`)) return;
+        deleteButton.disabled = true;
+        try {
+          await deleteWork(work.id);
+          await refreshGallery();
+        } catch {
+          status.textContent = '刪除沒有完成，請再試一次。';
+          deleteButton.disabled = false;
+        }
+      });
+      actions.append(deleteButton);
+      card.append(openButton, meta, actions);
+      track.append(card);
+    });
+    status.textContent = `${works.length} 件作品 · 只保存在這個瀏覽器`;
+  }
+  async function refreshGallery() {
+    render(await readWorks());
+  }
+
+  fileInput.addEventListener('change', async () => {
+    const files = [...fileInput.files].filter(file => file.type.startsWith('image/'));
+    if (!files.length) { status.textContent = '請選擇 JPG、PNG、WebP 或其他圖片檔。'; return; }
+    fileInput.disabled = true;
+    status.textContent = `正在加入 ${files.length} 張作品…`;
+    try {
+      for (const file of files) {
+        await saveWork({ id:makeId(), name:file.name.replace(/\.[^.]+$/, ''), image:file, createdAt:Date.now() });
+      }
+      await refreshGallery();
+    } catch (error) {
+      status.textContent = '這個瀏覽器無法儲存作品，請稍後再試。';
+    } finally {
+      fileInput.disabled = false;
+      fileInput.value = '';
+    }
+  });
+  document.querySelector('#galleryPrev').addEventListener('click', () => viewport.scrollBy({ left:-viewport.clientWidth*.78, behavior:'smooth' }));
+  document.querySelector('#galleryNext').addEventListener('click', () => viewport.scrollBy({ left:viewport.clientWidth*.78, behavior:'smooth' }));
+  document.querySelector('#dialogClose').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+
+  if (!('indexedDB' in window)) {
+    fileInput.disabled = true;
+    status.textContent = '這個瀏覽器不支援本機作品收藏。';
+    return;
+  }
+  openDatabase().then(async db => {
+    database = db;
+    await refreshGallery();
+  }).catch(() => {
+    fileInput.disabled = true;
+    status.textContent = '無法開啟本機作品收藏，請用 Chrome 或 Edge 開啟此頁。';
+  });
+})();
+</script>
+  <button id="backToTop" class="back-to-top" type="button" aria-label="回到網頁最上方" aria-hidden="true" tabindex="-1">↑</button>
+<script>
+(() => {
+  const button = document.querySelector('#backToTop');
+  function updateBackToTop() {
+    const visible = window.scrollY > 360;
+    button.classList.toggle('is-visible', visible);
+    button.setAttribute('aria-hidden', String(!visible));
+    button.tabIndex = visible ? 0 : -1;
+  }
+  window.addEventListener('scroll', updateBackToTop, { passive:true });
+  updateBackToTop();
+  button.addEventListener('click', () => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top:0, behavior:reducedMotion ? 'auto' : 'smooth' });
+  });
+})();
+</script>
+</body>
 </html>
+
+
+
+
 
 
 
