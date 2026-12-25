@@ -132,7 +132,11 @@
       .panel { padding:20px; }
     }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
-  </style>
+      .art::before,.art::after { content:none; }
+    .art svg { display:block; width:100%; height:100%; }
+    #inspirationCount { display:inline-block; color:var(--muted); font-size:.82rem; margin-left:8px; }
+    #checkinButton:disabled { opacity:.65; cursor:wait; }
+</style>
 </head>
 <body>
 <main>
@@ -157,7 +161,7 @@
   </section>
 
   <section class="panel checkin" id="checkin" aria-labelledby="checkinTitle">
-    <div><p class="label">練習打卡</p><h2 id="checkinTitle">今天有練習嗎？</h2><p>完成一次練習後，按下按鈕記下日期。</p><p class="checkinResult" id="checkinResult" aria-live="polite"></p></div>
+    <div><p class="label">練習打卡</p><h2 id="checkinTitle">今天有練習嗎？</h2><p>完成一次練習後，按下按鈕記下日期並換下一組靈感。</p><p class="checkinResult" id="checkinResult" aria-live="polite"></p></div>
     <button id="checkinButton" type="button">今天練習完成</button>
   </section>
 
@@ -170,18 +174,19 @@
     <p class="hint">先觀察兩分鐘、聽一分鐘，再把線索組合成自己的海報方向。</p>
     <div class="grid">
       <article class="panel">
-        <p class="label">① 視覺線索 · 觀察 2 分鐘</p><div class="art" role="img" aria-label="番茄紅背景、黃色斜形與深藍圓形的抽象構圖"></div>
-        <h2>黃色斜線 × 深藍圓</h2><p class="hint">留意番茄紅的熱度、黃色形狀的方向，以及深藍圓帶來的重量感。它像什麼場景？</p>
+        <p class="label">① 視覺線索 · 觀察 2 分鐘</p><div class="art" id="visualArt" role="img"></div>
+        <h2 id="visualTitle"></h2><p class="hint" id="visualHint"></p>
       </article>
       <article class="panel">
-        <p class="label">② 聽覺線索 · 聽 1 分鐘</p><div class="sound"><strong>城市路口的急促節奏</strong><p class="hint">短、快、反覆，像行人燈倒數時的心跳。</p></div>
-        <p class="hint">聽的時候想想：節奏讓你緊張還是期待？你想到哪種移動或等待？</p><button id="play" type="button">▶ 播放節奏聲</button>
+        <p class="label">② 聽覺線索 · 聽 1 分鐘</p><div class="sound"><strong id="soundTitle"></strong><p class="hint" id="soundHint"></p></div>
+        <p class="hint">聲音由瀏覽器合成，播放時留意節奏、速度與情緒。</p><button id="play" type="button">▶ 播放合成聲音</button>
       </article>
       <article class="panel wide">
-        <p class="label">③ 把線索混在一起 · 選一個概念</p><p>把斜線、圓形、紅黃藍和路口節奏拼在一起，看看會長出什麼海報主題。</p>
-        <button id="make" type="button">產生 3 個海報方向</button>
-        <div class="options" id="options" aria-live="polite"><div class="idea"><strong>先觀察，再開始</strong>按下按鈕，看看三個不同的聯想方向。</div></div>
-        <p class="hint" id="selected">還沒選方向。</p>
+        <p class="label">③ 把線索混在一起 · 選一個概念</p>
+        <p>把這組視覺和聲音線索組合成海報方向。完成練習後，打卡會換下一組。<strong id="inspirationCount"></strong></p>
+        <button id="make" type="button">換 3 個海報方向</button>
+        <div class="options" id="options" aria-live="polite"></div>
+        <p class="hint" id="selected">選一個方向，帶進 Illustrator 試做。</p>
       </article>
     </div>
   </section>
@@ -200,79 +205,287 @@
   </dialog>  <footer>每一次練習，都是離目標更近一點。</footer>
 </main>
 <script>
-  const checkinKey = 'practice-page-checkin-date';
-  const checkinResult = document.querySelector('#checkinResult');
-  try {
-    const previousDate = localStorage.getItem(checkinKey);
-    if (previousDate) checkinResult.textContent = `最近一次打卡：${previousDate}`;
-  } catch {}
-  document.querySelector('#checkinButton').addEventListener('click', () => {
-    const today = new Intl.DateTimeFormat('zh-TW', { year:'numeric', month:'long', day:'numeric' }).format(new Date());
-    checkinResult.textContent = `今天練習完成！日期：${today}`;
-    try { localStorage.setItem(checkinKey, today); } catch {}
-  });
+(() => {
 
-  const ideas = [
-    ['倒數以前','把黃色斜線變成行人倒數的光，深藍圓是等待的人群；紅底帶出快要出發的急迫感。'],
-    ['路口心跳','讓圓形依照節奏重複排列，斜線像穿越街口的路徑，做一張關於城市心跳的海報。'],
-    ['錯身一秒','用紅黃藍三色代表不同方向的人，讓斜線交錯，捕捉擦肩而過、只差一秒的瞬間。'],
-    ['夜行訊號','把深藍圓想成夜色中的訊號燈，黃色斜線劃開畫面，表現城市夜晚的移動感。'],
-    ['等待的形狀','把急促聲音畫成越來越密的圓點，讓一條黃色線停在紅色邊界前，表現等待。']
-  ];
+const visuals = [
+ ['水面同心圓',0,'#183b56 #4f9da6 #a7d8c9 #f6ebc1','觀察圓環如何向外擴散，找出最安靜的中心。'],
+ ['夕陽漣漪',0,'#542344 #d95d39 #f4b860 #ffe9b3','暖色圓環像夕陽落在水上，留意色彩交界。'],
+ ['月面光圈',0,'#1b1b36 #575e7c #b2b8c8 #f2e9dc','比較圓環的明暗與間距，想像光暈的重量。'],
+ ['穿城斜線',1,'#d34e32 #f4cb63 #273f57 #fff4df','斜線穿越色塊，觀察方向與速度感。'],
+ ['冰面切線',1,'#153b50 #78b7c5 #d7edf0 #f8f5eb','冷色斜面像冰裂痕，找出最有張力的邊界。'],
+ ['紙片掠影',1,'#402e25 #a96943 #e4b881 #f4e4c9','斜向紙片層層交疊，留意前後關係。'],
+ ['街廓方格',2,'#283618 #606c38 #dda15e #fefae0','方格像街廓，觀察間隔與密度如何改變視線。'],
+ ['窗格日光',2,'#364156 #7d4e57 #d66853 #f6d6ad','明暗方格像窗戶，找出光線停留的位置。'],
+ ['數位拼磚',2,'#231942 #5e548e #be95c4 #e0b1cb','重複色塊像像素，注意規律中的變化。'],
+ ['潮汐曲線',3,'#023047 #219ebc #8ecae6 #ffb703','平行曲線像潮水，觀察起伏的幅度。'],
+ ['絲帶風景',3,'#432818 #99582a #bb9457 #ffe6a7','暖色曲線像被風吹動的絲帶，留意轉折。'],
+ ['極光流線',3,'#14213d #3a86a8 #80ed99 #cdb4db','流動色線像夜空光帶，想像前進的方向。'],
+ ['行星軌道',4,'#161a30 #44476a #a7a9be #f7b538','橢圓軌道圍繞中心，觀察遠近與焦點。'],
+ ['漂浮泡泡',4,'#314e52 #7fa99b #c4d7a4 #f6f5ae','大小不同的圓漂浮在畫面上，找出視覺重心。'],
+ ['訊號衛星',4,'#242423 #6a4c93 #8ac926 #ffca3a','軌道與小圓點像訊號，留意重複和留白。'],
+ ['階梯海報',5,'#293241 #3d5a80 #98c1d9 #ee6c4d','橫向色帶逐層堆疊，想像視線往上移動。'],
+ ['地層切片',5,'#432818 #99582a #bb9457 #ffe6a7','層疊長條像地質剖面，觀察厚度的節奏。'],
+ ['霓虹音階',5,'#240046 #7b2cbf #c77dff #e0aaff','高低長條像聲音波形，找出最醒目的節點。'],
+ ['等高線地圖',6,'#315c2b #6b8e50 #b7c99a #f2e8cf','彎曲輪廓像地形圖，觀察線條疏密。'],
+ ['沙丘紋理',6,'#7f5539 #b08968 #ddb892 #e6ccb2','柔和輪廓像沙丘，想像光從哪一側照來。'],
+ ['雲層切面',6,'#465362 #8295a8 #bfcbd8 #edf2f4','層層輪廓像雲，找出最有空間感的部分。'],
+ ['散落紙屑',7,'#3d405b #81b29a #f2cc8f #e07a5f','小形狀散落在畫面，觀察偶然的排列。'],
+ ['星群座標',7,'#151d32 #48639c #a5b6df #f1e9da','亮點像星群，試著在點與點之間畫出路徑。'],
+ ['種子圖譜',7,'#394032 #708d81 #dcbf85 #f5e8c7','分散的小形狀像種子，留意大小與方向。']
+];
+const sounds = [
+ ['屋簷細雨','細小雨點落在屋簷，間隔不規則。','細密、斷續','安靜',1800,'drop',.13],
+ ['午後雷雨','低沉底聲上有較重的雨點。','沉重、突發','緊張',650,'drop',.24],
+ ['遠岸浪潮','寬廣的聲音慢慢湧近再退去。','緩慢、起伏','舒展',420,'wash',1.2],
+ ['港口水波','短促水聲在低沉背景間跳動。','零散、搖擺','悠閒',900,'drop',.37],
+ ['山谷風聲','柔和風聲一陣強一陣弱。','長短起伏','空曠',380,'wash',1.8],
+ ['樹葉摩擦','高頻沙沙聲隨風交替出現。','細碎、連續','清新',2400,'crackle',.12],
+ ['清晨鳥鳴','短小音高滑動，彼此間留有空白。','跳躍、間歇','輕快',1900,'chirp',.48],
+ ['林間蟲鳴','細尖聲音反覆出現。','密集、反覆','靜謐',3100,'chirp',.19],
+ ['城市路口','低頻車流間穿插短促訊號。','短、快、反覆','急切',570,'pulse',.23],
+ ['遠方車流','低沉聲浪緩慢掠過。','漸強、漸弱','流動',280,'rumble',1.3],
+ ['車站月台','低沉背景與規律短脈衝交替。','規律、停頓','等待',440,'pulse',.65],
+ ['腳步走廊','低而短的腳步聲成對出現。','成對、均勻','前進',340,'pulse',.42],
+ ['咖啡店角落','柔和雜音中偶爾有細小碰觸聲。','疏密交錯','自在',1100,'crackle',.32],
+ ['翻頁聲','短暫摩擦聲後接著留白。','短促、留白','專注',1900,'crackle',.65],
+ ['鉛筆速寫','細小摩擦聲快速來回。','快速、來回','專注',2600,'crackle',.09],
+ ['木門敲擊','低短敲擊聲以不等間隔響起。','短促、不規則','好奇',480,'pulse',.58],
+ ['水滴入杯','清亮水滴逐顆落下。','單點、間歇','清澈',1300,'drop',.52],
+ ['溪流石間','細密水流伴隨偶發水點。','細密、流動','輕柔',1450,'drop',.18],
+ ['篝火碎響','乾燥碎響不時從底聲冒出。','零星、爆裂','溫暖',850,'crackle',.18],
+ ['老鐘機件','短促的機械聲穩定交替。','等距、交替','規律',780,'pulse',.5],
+ ['電梯運轉','低頻機件聲緩緩升起又下降。','漸強、漸弱','過渡',220,'rumble',1.6],
+ ['玻璃輕碰','清脆短音在空白間出現。','單點、清脆','輕盈',2300,'chirp',.72],
+ ['夜間電台雜訊','細微沙聲忽遠忽近。','斷續、起伏','神祕',2100,'wash',.8],
+ ['地下隧道','低頻聲場中偶爾出現短回響。','低沉、間歇','壓迫',180,'rumble',.75]
+];
+
+  const stateKey = 'learning-lab-inspiration-v1';
   const progressKey = 'posterLabProgressV2';
-  let progress = { rounds:0, ideas:0 };
-  try { progress = { ...progress, ...JSON.parse(localStorage.getItem(progressKey) || '{}') }; } catch {}
+  const checkinKey = 'practice-page-checkin-date';
+  const read = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
+  };
+  const write = (key, value) => {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+  };
+  // Each stride is coprime to 576, so every visual/sound pair appears once per cycle.
+  const strides = [25,47,49,73,95,97,119,121];
+  const freshState = () => ({
+    offset:Math.floor(Math.random()*576),
+    stride:strides[Math.floor(Math.random()*strides.length)],
+    round:0, draw:0, counted:false, selected:null
+  });
+  let state = read(stateKey, null);
+  if (!state || !Number.isInteger(state.offset) || state.offset < 0 || state.offset >= 576 ||
+      !strides.includes(state.stride) || !Number.isInteger(state.round) || state.round < 0) state = freshState();
+  let progress = { rounds:0, ideas:0, ...read(progressKey, {}) };
+  const save = () => {
+    const ok = write(stateKey, state);
+    write(progressKey, progress);
+    return ok;
+  };
+  const pair = () => {
+    const index = (state.offset + (state.round % 576)*state.stride) % 576;
+    return { visual:visuals[index % 24], sound:sounds[Math.floor(index/24)], index };
+  };
+  function randomFrom(seed) {
+    let n = (seed >>> 0) || 1;
+    return () => { n ^= n << 13; n ^= n >>> 17; n ^= n << 5; return (n >>> 0)/4294967296; };
+  }
+  function drawVisual(visual, seed) {
+    const [name, mode, palette] = visual;
+    const colors = palette.split(' '), random = randomFrom(seed);
+    const circle = (x,y,r,c) => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+    const rect = (x,y,w,h,c,extra='') => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" '+extra+'/>';
+    const path = (d,c,extra='') => '<path d="'+d+'" fill="'+c+'" '+extra+'/>';
+    let shapes = rect(0,0,360,220,colors[0]);
+    if (mode === 0) {
+      const x=105+Math.round(random()*130), y=65+Math.round(random()*85);
+      for(let i=5;i>=1;i--) shapes += circle(x,y,i*35,colors[(5-i)%3+1]);
+      shapes += circle(x,y,12,colors[0]);
+    } else if (mode === 1) {
+      for(let i=-3;i<8;i++) shapes += path('M '+(i*65)+' 0 l 45 0 -140 220 -45 0 Z',colors[(i+6)%3+1]);
+    } else if (mode === 2) {
+      const size=24+Math.floor(random()*13);
+      for(let y=0;y<220;y+=size) for(let x=0;x<360;x+=size)
+        shapes += rect(x+2,y+2,size-4,size-4,colors[1+Math.floor(random()*3)]);
+    } else if (mode === 3) {
+      for(let i=0;i<9;i++) {
+        const y=18+i*27, a=20+Math.round(random()*28);
+        shapes += path('M -20 '+y+' C 60 '+(y-a)+' 115 '+(y+a)+' 185 '+y+' S 300 '+(y-a)+' 380 '+y,
+          'none','stroke="'+colors[i%3+1]+'" stroke-width="14"');
+      }
+    } else if (mode === 4) {
+      for(let i=0;i<5;i++) shapes += '<ellipse cx="180" cy="110" rx="'+(42+i*27)+'" ry="'+(19+i*13)+'" transform="rotate(-22 180 110)" fill="none" stroke="'+colors[i%3+1]+'" stroke-width="4"/>';
+      shapes += circle(180,110,20,colors[3]);
+      for(let i=0;i<4;i++) shapes += circle(45+Math.round(random()*265),25+Math.round(random()*170),5+i*2,colors[i%3+1]);
+    } else if (mode === 5) {
+      for(let i=0;i<10;i++) shapes += rect(0,8+i*22,50+Math.round(random()*260),15,colors[i%3+1]);
+    } else if (mode === 6) {
+      for(let i=0;i<10;i++) {
+        const y=-55+i*30;
+        shapes += path('M -20 '+y+' Q 65 '+(y+60)+' 145 '+(y+12)+' T 375 '+(y+20),
+          'none','stroke="'+colors[i%3+1]+'" stroke-width="5"');
+      }
+    } else {
+      for(let i=0;i<34;i++) {
+        const x=Math.round(random()*360), y=Math.round(random()*220), r=5+Math.round(random()*17);
+        if(i%3===0) shapes += rect(x-r,y-r,r*2,r*2,colors[i%3+1],'transform="rotate('+Math.round(random()*90)+' '+x+' '+y+')"');
+        else shapes += circle(x,y,r,colors[i%3+1]);
+      }
+    }
+    const art = document.querySelector('#visualArt');
+    art.innerHTML = '<svg viewBox="0 0 360 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+shapes+'</svg>';
+    art.setAttribute('aria-label', name+'。'+visual[3]);
+  }
+  const templates = [
+    (v,s) => [v[0]+'的節拍','以「'+v[0]+'」為主形，依照「'+s[0]+'」的'+s[2]+'節奏安排重複與間距。用留白表現'+s[3]+'感，將標題放在節奏轉折處。'],
+    (v,s) => ['聽見'+v[0],'把「'+s[0]+'」轉成畫面的疏密變化，保留'+v[0]+'的主要輪廓。用一個醒目的色塊帶出'+s[3]+'的情緒。'],
+    (v,s) => [v[0]+'的聲音軌跡','讓'+v[0]+'沿著「'+s[0]+'」的聲音起伏移動。試著用大小對比表現'+s[2]+'，再為海報加上簡短標題。'],
+    (v,s) => ['一張關於'+s[3]+'的海報','從'+v[0]+'挑出最有辨識度的形狀，把「'+s[0]+'」的'+s[2]+'轉成字距與版面間隔。用色彩對比強化主題。'],
+    (v,s) => [v[0]+'與'+s[0],'把'+v[0]+'分成前後兩層，讓「'+s[0]+'」的'+s[2]+'節奏穿過兩層之間。保留一處空白，讓視線停留。'],
+    (v,s) => [s[0]+'的視覺筆記','先寫下「'+s[0]+'」帶來的'+s[3]+'感，再用'+v[0]+'的色彩和輪廓做三種大小。選一種當主視覺，其餘作為輔助。'],
+    (v,s) => [v[0]+'的停頓','用'+v[0]+'建立重複圖形，依「'+s[0]+'」的'+s[2]+'刻意留出一段空白。讓文字停在空白與圖形交界處。'],
+    (v,s) => [s[0]+'現場','想像'+v[0]+'是「'+s[0]+'」發生的場景。用近景與遠景建立層次，讓整體色彩傳達'+s[3]+'感。']
+  ];
+  const selectedText = document.querySelector('#selected');
   function showProgress() {
     document.querySelector('#roundCount').textContent = progress.rounds;
     document.querySelector('#ideaCount').textContent = progress.ideas;
-    document.querySelector('#posterCount').textContent = progress.ideas;
-    document.querySelector('#posterBar').style.width = `${Math.min(progress.ideas * 10, 100)}%`;
-    try { localStorage.setItem(progressKey, JSON.stringify(progress)); } catch {}
+    document.querySelector('#posterCount').textContent = Math.min(progress.ideas,10);
+    document.querySelector('#posterBar').style.width = Math.min(progress.ideas*10,100)+'%';
   }
-  showProgress();
-  let currentRoundChosen = false;
-  document.querySelector('#make').addEventListener('click', () => {
-    const chosen = [...ideas].sort(() => Math.random() - .5).slice(0, 3);
-    const root = document.querySelector('#options');
+  function showIdeas() {
+    const current = pair(), root = document.querySelector('#options');
     root.replaceChildren();
-    progress.rounds += 1;
-    currentRoundChosen = false;
-    showProgress();
-    chosen.forEach(([title, description]) => {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'idea';
-      const heading = document.createElement('strong');
-      heading.textContent = title;
-      card.append(heading, document.createTextNode(description));
-      card.addEventListener('click', () => {
-        root.querySelectorAll('.idea').forEach(item => item.classList.remove('chosen'));
+    const ids = [0,1,2,3,4,5,6,7];
+    const random = randomFrom((current.index+1)*7919+(state.draw||0)*104729);
+    for(let i=ids.length-1;i>0;i--) {
+      const j=Math.floor(random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]];
+    }
+    if(Number.isInteger(state.selected) && state.selected>=0 && state.selected<8 && !ids.slice(0,3).includes(state.selected)) ids[2]=state.selected;
+    selectedText.textContent = '選一個方向，帶進 Illustrator 試做。';
+    ids.slice(0,3).forEach(id => {
+      const [title,description] = templates[id](current.visual,current.sound);
+      const card=document.createElement('button');
+      card.type='button'; card.className='idea';
+      const heading=document.createElement('strong'); heading.textContent=title;
+      card.append(heading,document.createTextNode(description));
+      if(state.selected===id) {
         card.classList.add('chosen');
-        if (!currentRoundChosen) { progress.ideas = Math.min(progress.ideas + 1, 10); currentRoundChosen = true; showProgress(); }
-        document.querySelector('#selected').textContent = `你選了「${title}」。把這個方向帶進 Illustrator，試著完成一張海報。`;
+        selectedText.textContent='你選了「'+title+'」。把這個方向帶進 Illustrator，試著完成一張海報。';
+      }
+      card.addEventListener('click',() => {
+        root.querySelectorAll('.idea').forEach(item => item.classList.remove('chosen'));
+        card.classList.add('chosen'); state.selected=id;
+        if(!state.counted) { progress.ideas+=1; state.counted=true; }
+        selectedText.textContent='你選了「'+title+'」。把這個方向帶進 Illustrator，試著完成一張海報。';
+        showProgress(); save();
       });
       root.append(card);
     });
+  }
+  let audioContext=null, audioTimer=null, audioEnd=null, audioVersion=0;
+  const playButton=document.querySelector('#play');
+  function stopSound() {
+    audioVersion++;
+    if(audioTimer!==null) clearInterval(audioTimer);
+    if(audioEnd!==null) clearTimeout(audioEnd);
+    audioTimer=null; audioEnd=null;
+    if(audioContext) { const closing=audioContext; audioContext=null; closing.close().catch(()=>{}); }
+    playButton.textContent='▶ 播放合成聲音';
+    playButton.setAttribute('aria-pressed','false');
+  }
+  async function playSound() {
+    if(audioContext) { stopSound(); return; }
+    const AudioClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioClass) { document.querySelector('#soundHint').textContent='這個瀏覽器無法播放合成聲音。'; return; }
+    const profile=pair().sound, version=++audioVersion;
+    try {
+      const context=new AudioClass(); audioContext=context;
+      await context.resume();
+      if(version!==audioVersion) { if(context.state!=='closed') context.close().catch(()=>{}); return; }
+      const master=context.createGain(); master.gain.value=.42; master.connect(context.destination);
+      const buffer=context.createBuffer(1,context.sampleRate*2,context.sampleRate);
+      const samples=buffer.getChannelData(0);
+      for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
+      const noise=context.createBufferSource(); noise.buffer=buffer; noise.loop=true;
+      const filter=context.createBiquadFilter(); filter.type='bandpass'; filter.frequency.value=profile[4]; filter.Q.value=.7;
+      const bed=context.createGain(); bed.gain.value=profile[5]==='rumble' ? .09 : .035;
+      noise.connect(filter).connect(bed).connect(master); noise.start();
+      const lfo=context.createOscillator(), depth=context.createGain();
+      lfo.frequency.value=profile[5]==='wash' ? .18 : .37;
+      depth.gain.value=profile[5]==='wash' ? .025 : .012;
+      lfo.connect(depth).connect(bed.gain); lfo.start();
+      function eventAt(time) {
+        const gain=context.createGain(), kind=profile[5];
+        let source, duration;
+        if(kind==='chirp' || kind==='drop') {
+          source=context.createOscillator();
+          const f=kind==='chirp' ? profile[4]*(.75+Math.random()*.45) : profile[4]*(.5+Math.random()*.3);
+          source.frequency.setValueAtTime(f,time);
+          source.frequency.exponentialRampToValueAtTime(f*(kind==='chirp' ? 1.32 : .55),time+.09);
+          duration=.12; source.connect(gain);
+        } else {
+          source=context.createBufferSource(); source.buffer=buffer;
+          const band=context.createBiquadFilter(); band.type='bandpass'; band.frequency.value=profile[4]; band.Q.value=1.1;
+          source.connect(band).connect(gain); duration=kind==='rumble' ? .45 : kind==='crackle' ? .065 : .14;
+        }
+        gain.gain.setValueAtTime(.0001,time);
+        gain.gain.exponentialRampToValueAtTime(kind==='chirp' ? .035 : .065,time+Math.min(.025,duration/3));
+        gain.gain.exponentialRampToValueAtTime(.0001,time+duration);
+        gain.connect(master); source.start(time); source.stop(time+duration+.02);
+      }
+      let next=context.currentTime+.06;
+      function schedule() {
+        while(next<context.currentTime+.4) {
+          if(profile[5]!=='wash') eventAt(next);
+          next+=profile[6]*(.65+Math.random()*.7);
+        }
+      }
+      schedule(); audioTimer=setInterval(schedule,180);
+      audioEnd=setTimeout(stopSound,60000);
+      playButton.textContent='■ 停止播放'; playButton.setAttribute('aria-pressed','true');
+    } catch {
+      stopSound();
+      document.querySelector('#soundHint').textContent='無法播放合成聲音，請再按一次試試。';
+    }
+  }
+  function showPair() {
+    const current=pair();
+    document.querySelector('#visualTitle').textContent=current.visual[0];
+    document.querySelector('#visualHint').textContent=current.visual[3];
+    document.querySelector('#soundTitle').textContent=current.sound[0];
+    document.querySelector('#soundHint').textContent=current.sound[1]+' 聆聽時留意'+current.sound[2]+'與'+current.sound[3]+'感。';
+    document.querySelector('#inspirationCount').textContent='第 '+(state.round+1)+' 組靈感';
+    drawVisual(current.visual,current.index+1);
+    showIdeas(); showProgress();
+  }
+  document.querySelector('#checkinButton').addEventListener('click',event => {
+    const button=event.currentTarget;
+    button.disabled=true; stopSound();
+    const today=new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'long',day:'numeric'}).format(new Date());
+    state.round+=1; state.draw=0; state.counted=false; state.selected=null;
+    progress.rounds+=1;
+    const saved=save();
+    try { localStorage.setItem(checkinKey,today); } catch {}
+    document.querySelector('#checkinResult').textContent='已記錄 '+today+'，下一組靈感已準備好。'+(saved ? '' : ' 瀏覽器無法保存進度。');
+    showPair();
+    setTimeout(()=>{button.disabled=false;},700);
   });
-  document.querySelector('#play').addEventListener('click', async () => {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) { document.querySelector('#selected').textContent = '這個瀏覽器目前不支援播放節奏聲。'; return; }
-    const context = new AudioContextClass();
-    await context.resume();
-    const start = context.currentTime;
-    [0,.22,.44,.72,.94,1.16].forEach((time, index) => {
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.frequency.value = index === 3 ? 480 : 250;
-      gain.gain.setValueAtTime(.0001, start + time);
-      gain.gain.exponentialRampToValueAtTime(.12, start + time + .02);
-      gain.gain.exponentialRampToValueAtTime(.0001, start + time + .13);
-      oscillator.connect(gain).connect(context.destination);
-      oscillator.start(start + time);
-      oscillator.stop(start + time + .15);
-    });
-    window.setTimeout(() => context.close(), 1700);
+  document.querySelector('#make').addEventListener('click',()=>{
+    state.draw=(state.draw||0)+1; state.selected=null; save(); showIdeas();
   });
+  playButton.setAttribute('aria-pressed','false');
+  playButton.addEventListener('click',playSound);
+  window.addEventListener('pagehide',stopSound);
+  try {
+    const previousDate=localStorage.getItem(checkinKey);
+    if(previousDate) document.querySelector('#checkinResult').textContent='最近一次打卡：'+previousDate;
+  } catch {}
+  save(); showPair();
+})();
 </script>
 <script>
 (() => {
@@ -452,10 +665,3 @@
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
