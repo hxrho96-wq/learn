@@ -43,3 +43,5 @@
 第 5 週:將prototype-2的靈感提供網站內容整合進practice-page的練習打卡頁網站
 
 第 5 週更新:新增learning-lab-update分支為網頁更新過程及內容
+
+第 6 週:網站更新
